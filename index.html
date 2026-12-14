@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Generador de firmas</title>
 <style>
-  :root{--bg:#f4f6f8;--ink:#15171a;--muted:#667085;--line:#d0d5dd}
+  :root{--bg:#f6f6fb;--ink:#16152b;--muted:#6b6a80;--line:#dcdbe8;--accent:#4331c9;--accent-dark:#35269f}
   *{box-sizing:border-box}
   [hidden]{display:none !important}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Arial,sans-serif}
   .wrap{max-width:1180px;margin:0 auto;padding:24px 18px 44px}
   .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
   h1{font-size:24px;margin:0 0 5px}
@@ -18,13 +18,6 @@
   .help-btn,.ghost-btn{border:1px solid var(--line);background:#fff;color:#344054;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:700}
   .help-btn{white-space:nowrap}
   .help-btn:hover,.ghost-btn:hover{background:#f8fafc}
-  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
-  .mode{text-align:left;background:#fff;border:2px solid #e4e7ec;border-radius:12px;padding:14px 16px;color:var(--ink)}
-  .mode strong{display:block;font-size:15px;margin-bottom:4px}
-  .mode span{font-size:12px;color:var(--muted)}
-  .mode:hover{border-color:#98a2b3}
-  .mode[aria-pressed="true"]{border-color:#111827;background:#111827;color:#fff}
-  .mode[aria-pressed="true"] span{color:#d0d5dd}
   .grid{display:grid;grid-template-columns:minmax(350px,430px) minmax(0,1fr);gap:20px;align-items:start}
   .panel,.card{background:#fff;border:1px solid #e4e7ec;border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
   .panel{overflow:hidden}
@@ -62,12 +55,12 @@
   .recipient{margin-top:14px}
   .recipient .primary{font-size:17px;padding:17px}
   .recipient details{margin-top:14px}
-  body[data-mode=""] .grid{display:none}
-  body:not([data-mode="varias"]) .batch{display:none}
-  body[data-mode="varias"] .persona,body[data-mode="varias"] .actions{display:none}
-  body[data-mode="mio"] .solo-otra,body[data-mode="otra"] .solo-mio{display:none}
+  .secondary{width:100%;padding:12px;font-size:14px}
+  .batch summary{font-size:13px}
+  .batch p{margin-top:10px}
+  body[data-mode="link"] .batch{display:none}
   body[data-mode="link"] .grid{grid-template-columns:minmax(0,760px);justify-content:center}
-  body[data-mode="link"] .panel,body[data-mode="link"] .modes{display:none}
+  body[data-mode="link"] .panel{display:none}
   body[data-mode="link"] .side{position:static}
   body:not([data-mode="link"]) .recipient{display:none}
   .modal-backdrop{position:fixed;inset:0;background:rgba(16,24,40,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:999}
@@ -82,11 +75,45 @@
   .mock-body>div{padding:8px;border-right:1px solid #eef1f4;display:grid;gap:6px;align-content:start;color:var(--muted)}
   .mock-body b{color:#0f4c81;background:#e5f0fb;border:2px solid #0f6cbd;border-radius:6px;padding:4px 6px}
   .mock-editor{border:1px dashed #98a2b3;border-radius:6px;padding:14px 6px;text-align:center}
-  @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}.modes{grid-template-columns:1fr}}
+  @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}}
   @media(max-width:520px){.fields{grid-template-columns:1fr}.full{grid-column:auto}}
+
+  /* Apariencia */
+  body::before{content:'';display:block;height:4px;background:linear-gradient(90deg,#f7a719 25%,#39c3c3 25% 50%,#4a36e8 50% 75%,#ee3d19 75%)}
+  button,input,textarea{font-family:inherit}
+  .wrap{padding-top:28px}
+  h1{font-size:28px;letter-spacing:-.02em}
+  .intro{font-size:15px}
+  .panel,.card{border:0;border-radius:18px;box-shadow:0 1px 3px rgba(22,21,43,.06),0 8px 28px rgba(22,21,43,.06)}
+  .section{padding:20px;border-bottom:1px solid #eeedf5}
+  .fields{gap:14px 10px;grid-template-columns:repeat(6,1fr)}
+  .fields>div,.full{grid-column:1/-1}
+  .fields>.ext{grid-column:span 2}
+  .fields>.office{grid-column:span 4}
+  label{font-size:13px;font-weight:600;color:#3d3c55;margin-bottom:6px}
+  input,textarea{font-size:15px;border-radius:10px;padding:11px 12px}
+  input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(67,49,201,.16)}
+  summary{font-size:14px;color:var(--ink)}
+  summary span{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
+  .actions{background:#fff;padding:20px;border-bottom:1px solid #eeedf5}
+  .primary{background:var(--accent);border-radius:12px;transition:background .15s}
+  .primary:hover{background:var(--accent-dark)}
+  .ghost-btn,.help-btn{border-radius:10px}
+  .secondary{color:var(--accent)}
+  button:focus-visible,summary:focus-visible{outline:3px solid #a99ef0;outline-offset:2px}
+  .preview-box{border-color:#eeedf5;border-radius:12px}
+  @media(max-width:900px){
+    .grid{display:flex;flex-direction:column;align-items:stretch}
+    body:not([data-mode="link"]) .side{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0;margin:-6px 0}
+    body:not([data-mode="link"]) .side .card{padding:8px}
+    body:not([data-mode="link"]) .preview-label{display:none}
+    body:not([data-mode="link"]) .preview-box{border:0;padding:4px}
+    input,textarea,button{scroll-margin-top:190px}
+  }
+  @media(max-width:520px){h1{font-size:23px}.topbar{flex-direction:column;gap:10px}}
 </style>
 </head>
-<body data-mode="">
+<body data-mode="mio">
 <div class="wrap">
   <div class="topbar">
     <div>
@@ -96,69 +123,55 @@
     <button class="help-btn" id="verInstrucciones" type="button">¿Cómo pegarla en Outlook?</button>
   </div>
 
-  <nav class="modes" aria-label="Qué quieres hacer">
-    <button class="mode" type="button" data-go="mio" aria-pressed="false"><strong>Mi firma</strong><span>La creo y la copio para mi Outlook</span></button>
-    <button class="mode" type="button" data-go="otra" aria-pressed="false"><strong>Para otra persona</strong><span>Lleno sus datos y le envío un enlace</span></button>
-    <button class="mode" type="button" data-go="varias" aria-pressed="false"><strong>Varias personas</strong><span>Pego una lista de Excel y salen los enlaces</span></button>
-  </nav>
-
   <div class="grid">
     <section class="panel">
-      <div class="section batch">
-        <div class="section-head"><span class="step">★</span><p class="section-title">Pega la lista</p></div>
-        <p>Copia desde Excel las columnas <strong>Nombre, Cargo, Correo, Extensión, Oficina</strong>, en ese orden. Lo demás se toma de los campos de abajo.</p>
-        <textarea id="lote" placeholder="Nombre	Cargo	Correo	Extensión	Oficina" aria-label="Lista de personas"></textarea>
-        <div class="row" style="margin:0"><button class="primary" id="generarLote" type="button">Generar enlaces</button><button class="ghost-btn" id="copiarLista" type="button" hidden>Copiar lista para Excel</button></div>
-        <div class="ok" id="estadoLote" role="status" style="margin-top:10px"></div>
-        <table><tbody id="tablaLote"></tbody></table>
-      </div>
-
       <div class="section">
-        <div class="section-head"><span class="step">1</span><p class="section-title">Información principal</p></div>
         <div class="fields">
-          <div class="full persona"><label for="nombre">Nombre completo</label><input id="nombre" placeholder="Ej.: María Peña Rojas"></div>
-          <div class="full persona"><label for="cargo">Cargo</label><input id="cargo" placeholder="Ej.: Profesora Asociada"></div>
-          <div class="full"><label for="unidad1">Departamento / Unidad</label><input id="unidad1" value="Ciencia Política y Estudios Globales"></div>
-          <div class="full"><label for="unidad2">Facultad</label><input id="unidad2" value="Facultad de Ciencias Sociales"></div>
+          <div class="full"><label for="nombre">Nombre completo</label><input id="nombre" placeholder="Ej.: María Peña Rojas"></div>
+          <div class="full"><label for="cargo">Cargo</label><input id="cargo" placeholder="Ej.: Profesora Asociada"></div>
+          <div class="full"><label for="correo">Correo</label><input id="correo" type="email" placeholder="Ej.: mpena@uniandes.edu.co"></div>
+          <div class="ext"><label for="extension">Extensión</label><input id="extension" inputmode="numeric" placeholder="Ej.: 1234"></div>
+          <div class="office"><label for="direccion2">Oficina</label><input id="direccion2" placeholder="Ej.: Edificio Franco | Oficina G-101"></div>
         </div>
-      </div>
-
-      <div class="section">
-        <div class="section-head"><span class="step">2</span><p class="section-title">Datos de contacto</p></div>
-        <div class="fields">
-          <div class="persona"><label for="extension">Extensión</label><input id="extension" inputmode="numeric" placeholder="Ej.: 1234"></div>
-          <div class="persona"><label for="correo">Correo</label><input id="correo" type="email" placeholder="Ej.: mpena@uniandes.edu.co"></div>
-          <div class="full"><label for="webTexto">Sitio web</label><input id="webTexto" value="cienciassociales.uniandes.edu.co"></div>
-          <div hidden><input id="webUrl" value="https://cienciassociales.uniandes.edu.co"></div>
-          <div class="full"><label for="direccion1">Dirección</label><input id="direccion1" value="Carrera 1 No. 18A-12"></div>
-          <div class="full"><label for="direccion2">Oficina</label><input id="direccion2" placeholder="Ej.: Edificio Franco | Oficina G-101"></div>
-        </div>
-      </div>
-
-      <div class="section">
-        <details>
-          <summary>Redes sociales (ya están listas)</summary>
-          <div class="socials">
-            <div class=""><label for="facebook">Facebook</label><input id="facebook" value="https://www.facebook.com/facisouniandes/?ref=bookmarks"></div>
-            <div class=""><label for="x">X</label><input id="x" value="https://x.com/CPolUniandes"></div>
-            <div class=""><label for="instagram">Instagram</label><input id="instagram" value="https://www.instagram.com/cpolyglobuniandes/"></div>
-            <div class=""><label for="linkedin">LinkedIn</label><input id="linkedin" value="https://www.linkedin.com/company/departamento-de-ciencia-pol%C3%ADtica-y-estudios-globales-de-la-universidad-de-los-andes/"></div>
-            <div class=""><label for="youtube">YouTube</label><input id="youtube" value="https://www.youtube.com/channel/UCuTEbyB_YMPGJ6IlhagGcoA"></div>
-            <div class=""><label for="whatsapp">WhatsApp</label><input id="whatsapp" value="https://api.whatsapp.com/send/?phone=573112059808&amp;text&amp;type=phone_number&amp;app_absent=0"></div>
-          </div>
-        </details>
       </div>
 
       <div class="actions">
-        <button class="primary solo-mio" id="copiarOutlook" type="button">Copiar mi firma</button>
-        <button class="primary solo-otra" id="copiarEnlace" type="button">Copiar enlace para enviar</button>
+        <button class="primary" id="copiarOutlook" type="button">Copiar mi firma</button>
+        <button class="ghost-btn secondary" id="copiarEnlace" type="button">Copiar enlace para otra persona</button>
         <div class="ok" id="estado" role="status"></div>
-        <details class="solo-mio">
+        <details>
           <summary>Otras opciones</summary>
           <div class="row"><button class="ghost-btn" data-img="png" type="button">Descargar PNG</button><button class="ghost-btn" data-img="jpg" type="button">Descargar JPG</button></div>
         </details>
         <button class="link" id="ejemplo" type="button">Borrar formulario</button>
       </div>
+
+      <details class="section extra">
+        <summary>Datos del departamento <span>ya están listos</span></summary>
+        <div class="fields" style="margin-top:14px">
+          <div class="full"><label for="unidad1">Departamento / Unidad</label><input id="unidad1" value="Ciencia Política y Estudios Globales"></div>
+          <div class="full"><label for="unidad2">Facultad</label><input id="unidad2" value="Facultad de Ciencias Sociales"></div>
+          <div class="full"><label for="webTexto">Sitio web</label><input id="webTexto" value="cienciassociales.uniandes.edu.co"></div>
+          <div class="full"><label for="direccion1">Dirección</label><input id="direccion1" value="Carrera 1 No. 18A-12"></div>
+          <div class="full"><label for="facebook">Facebook</label><input id="facebook" value="https://www.facebook.com/facisouniandes/?ref=bookmarks"></div>
+          <div class="full"><label for="x">X</label><input id="x" value="https://x.com/CPolUniandes"></div>
+          <div class="full"><label for="instagram">Instagram</label><input id="instagram" value="https://www.instagram.com/cpolyglobuniandes/"></div>
+          <div class="full"><label for="linkedin">LinkedIn</label><input id="linkedin" value="https://www.linkedin.com/company/departamento-de-ciencia-pol%C3%ADtica-y-estudios-globales-de-la-universidad-de-los-andes/"></div>
+          <div class="full"><label for="youtube">YouTube</label><input id="youtube" value="https://www.youtube.com/channel/UCuTEbyB_YMPGJ6IlhagGcoA"></div>
+          <div class="full"><label for="whatsapp">WhatsApp</label><input id="whatsapp" value="https://api.whatsapp.com/send/?phone=573112059808&amp;text&amp;type=phone_number&amp;app_absent=0"></div>
+          <div hidden><input id="webUrl" value="https://cienciassociales.uniandes.edu.co"></div>
+        </div>
+      </details>
+
+      <details class="section batch">
+        <summary>¿Son varias personas? Pega una lista de Excel</summary>
+        <p>Copia desde Excel las columnas <strong>Nombre, Cargo, Correo, Extensión, Oficina</strong>, en ese orden. Lo demás se toma de “Datos del departamento”.</p>
+        <textarea id="lote" placeholder="Nombre	Cargo	Correo	Extensión	Oficina" aria-label="Lista de personas"></textarea>
+        <div class="row" style="margin:0"><button class="primary" id="generarLote" type="button">Generar enlaces</button><button class="ghost-btn" id="copiarLista" type="button" hidden>Copiar lista para Excel</button></div>
+        <div class="ok" id="estadoLote" role="status" style="margin-top:10px"></div>
+        <table><tbody id="tablaLote"></tbody></table>
+      </details>
+
     </section>
 
     <div class="side">
@@ -397,9 +410,9 @@ let updateRun=0;
 async function update(){
   const run=++updateRun,d=data();
   // La vista previa completa los campos vacíos con un ejemplo; lo que se copia, no.
-  const blank=!d.nombre,usingExample=blank||mode()==='varias';
-  Object.entries(EXAMPLE).forEach(([id,v])=>{if(mode()==='varias'&&id!=='direccion2')d[id]=v;else if(blank&&!d[id])d[id]=v;});
-  $('previewNote').textContent=usingExample?'Con datos de ejemplo':'';
+  const blank=!d.nombre;
+  Object.entries(EXAMPLE).forEach(([id,v])=>{if(blank&&!d[id])d[id]=v;});
+  $('previewNote').textContent=blank?'Con datos de ejemplo':'';
   try{
     const html=await signatureHTML(d);
     if(run!==updateRun)return;
@@ -408,13 +421,12 @@ async function update(){
   }catch(e){say('No pude generar la vista previa.',true);console.error(e);}
 }
 
-const TITLES={'':'¿Qué quieres hacer?',mio:'Completa tus datos y copia tu firma.',otra:'Completa los datos de esa persona y envíale el enlace.',varias:'Pega la lista y genera un enlace para cada persona.',link:'Solo tienes que copiarla y pegarla en Outlook.'};
+const TITLES={mio:'Completa los datos y copia la firma.',link:'Solo tienes que copiarla y pegarla en Outlook.'};
 function setMode(m){
   document.body.dataset.mode=m;
   $('subtitulo').textContent=TITLES[m];
   const name=$('nombre').value.trim().split(/\s+/)[0];
   $('titulo').textContent=m==='link'?(name?`Hola, ${name}. Tu firma está lista`:'Tu firma está lista'):'Generador de firmas';
-  document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go===m)));
   $('estado').textContent='';
   update();
 }
@@ -489,7 +501,7 @@ $('generarLote').addEventListener('click',()=>{
   $('copiarLista').hidden=!lote.length;
   const bad=lote.filter(p=>p.incompleta).length;
   $('estadoLote').classList.toggle('error',!lote.length||bad>0);
-  $('estadoLote').textContent=!lote.length?'No encontré personas. Pega las filas desde Excel.':lote.length+' enlaces generados.'+(bad?' Revisa las filas marcadas con ⚠.':'');
+  $('estadoLote').textContent=!lote.length?'No encontré personas. Pega las filas desde Excel.':'Enlaces generados: '+lote.length+'.'+(bad?' Revisa las filas marcadas con ⚠.':'');
 });
 $('copiarLista').addEventListener('click',()=>copyText(['Nombre\tCorreo\tEnlace',...lote.map(p=>[p.nombre,p.correo,p.enlace].join('\t'))].join('\n'),'estadoLote','✓ Lista copiada. Pégala en Excel.'));
 
@@ -497,7 +509,6 @@ $('copiarOutlook').addEventListener('click',copyForOutlook);
 $('copiarRecibida').addEventListener('click',copyForOutlook);
 $('copiarEnlace').addEventListener('click',()=>{const d=data();if(check(d))copyText(personalLink(d),'estado','✓ Enlace copiado. Pégalo en un correo para esa persona.');});
 document.querySelectorAll('[data-img]').forEach(b=>b.addEventListener('click',()=>downloadImage(b.dataset.img)));
-document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.go)));
 $('editarDatos').addEventListener('click',()=>setMode('mio'));
 $('ejemplo').addEventListener('click',()=>{ids.forEach(id=>{$(id).value=defaults[id];$(id).classList.remove('falta');});$('estado').textContent='';update();});
 $('verInstrucciones').addEventListener('click',()=>openHelp('Cómo pegarla en Outlook'));
@@ -505,6 +516,6 @@ $('cerrarInstrucciones').addEventListener('click',closeHelp);
 modal.addEventListener('click',e=>{if(e.target===modal)closeHelp();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHelp();});
 window.addEventListener('hashchange',()=>location.reload());
-setMode(loadFromLink()?'link':'');
+setMode(loadFromLink()?'link':'mio');
 </script>
 </body></html>
