@@ -6,96 +6,118 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Generador de firmas</title>
 <style>
-  :root{--bg:#f4f6f8;--card:#fff;--ink:#15171a;--muted:#667085;--line:#d0d5dd;--accent:#111827;--soft:#f8fafc}
+  :root{--bg:#f4f6f8;--ink:#15171a;--muted:#667085;--line:#d0d5dd}
   *{box-sizing:border-box}
+  [hidden]{display:none !important}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
   .wrap{max-width:1180px;margin:0 auto;padding:24px 18px 44px}
   .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
   h1{font-size:24px;margin:0 0 5px}
   .intro{margin:0;color:var(--muted);font-size:14px}
-  .help-btn{border:1px solid var(--line);background:#fff;color:#344054;border-radius:9px;padding:9px 12px;font:700 13px Arial,Helvetica,sans-serif;cursor:pointer;white-space:nowrap}
-  .grid{display:grid;grid-template-columns:minmax(350px,430px) 1fr;gap:20px;align-items:start}
-  .panel{background:var(--card);border:1px solid #e4e7ec;border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.04);overflow:hidden}
+  button{font-family:Arial,Helvetica,sans-serif;cursor:pointer}
+  .help-btn,.ghost-btn{border:1px solid var(--line);background:#fff;color:#344054;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:700}
+  .help-btn{white-space:nowrap}
+  .help-btn:hover,.ghost-btn:hover{background:#f8fafc}
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+  .mode{text-align:left;background:#fff;border:2px solid #e4e7ec;border-radius:12px;padding:14px 16px;color:var(--ink)}
+  .mode strong{display:block;font-size:15px;margin-bottom:4px}
+  .mode span{font-size:12px;color:var(--muted)}
+  .mode:hover{border-color:#98a2b3}
+  .mode[aria-pressed="true"]{border-color:#111827;background:#111827;color:#fff}
+  .mode[aria-pressed="true"] span{color:#d0d5dd}
+  .grid{display:grid;grid-template-columns:minmax(350px,430px) minmax(0,1fr);gap:20px;align-items:start}
+  .panel,.card{background:#fff;border:1px solid #e4e7ec;border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+  .panel{overflow:hidden}
+  .card{padding:16px}
+  .side{position:sticky;top:18px;min-width:0}
   .section{padding:16px 18px;border-bottom:1px solid #eef1f4}
-  .section:last-child{border-bottom:0}
   .section-head{display:flex;align-items:center;gap:9px;margin-bottom:12px}
   .step{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#111827;color:#fff;font-size:12px;font-weight:700;flex:0 0 auto}
   .section-title{font-weight:700;font-size:14px;margin:0}
-  .section-sub{font-size:12px;color:var(--muted);margin:2px 0 0 33px}
   .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .full{grid-column:1/-1}
   label{display:block;font-size:11px;font-weight:700;color:#475467;margin:0 0 5px}
-  input{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:13px Arial,Helvetica,sans-serif;color:#101828;background:#fff;outline:none}
-  input:focus{border-color:#98a2b3;box-shadow:0 0 0 3px rgba(17,24,39,.06)}
-  details{margin:0}
-  summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;font-size:13px;color:#344054}
-  summary::-webkit-details-marker{display:none}
-  summary::after{content:'+';font-size:20px;font-weight:400;color:#667085;line-height:1}
-  details[open] summary::after{content:'–'}
+  input,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:13px Arial,Helvetica,sans-serif;color:#101828;background:#fff;outline:none}
+  input::placeholder,textarea::placeholder{color:#98a2b3}
+  input:focus,textarea:focus{border-color:#667085;box-shadow:0 0 0 3px rgba(17,24,39,.08)}
+  input.falta{border-color:#d92d20;box-shadow:0 0 0 3px rgba(217,45,32,.12)}
+  summary{cursor:pointer;font-weight:700;font-size:13px;color:#344054}
   .socials{margin-top:12px;display:grid;gap:9px}
-  .actions{padding:16px 18px 18px;background:#fbfcfd}
-  .primary{width:100%;border:0;border-radius:10px;padding:12px 14px;background:#111827;color:#fff;font:700 14px Arial,Helvetica,sans-serif;cursor:pointer}
-  .secondary-row{display:flex;justify-content:flex-end;margin-top:9px}
-  .secondary{border:0;background:transparent;color:#667085;padding:5px 0;font:600 12px Arial,Helvetica,sans-serif;cursor:pointer}
-  .download-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-  .ghost-btn{border:1px solid #d0d5dd;background:#fff;color:#344054;border-radius:10px;padding:10px 12px;font:700 13px Arial,Helvetica,sans-serif;cursor:pointer}
-  .ghost-btn:hover,.help-btn:hover{background:#f8fafc}
-  .preview-card{background:var(--card);border:1px solid #e4e7ec;border-radius:14px;padding:16px;box-shadow:0 1px 2px rgba(16,24,40,.04);position:sticky;top:18px}
-  .preview-label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-  .preview-label strong{font-size:14px}
-  .preview-box{background:#fff;border:1px solid #dfe3e8;border-radius:10px;padding:16px;overflow:auto;min-height:194px;display:flex;align-items:flex-start}
-  iframe{width:650px;height:160px;border:0;background:#fff;flex:0 0 auto}
-  .ok{margin-top:10px;min-height:18px;color:#087443;font-size:12px;font-weight:700}
-  .modal-backdrop{position:fixed;inset:0;background:rgba(16,24,40,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:999}
-  .modal-backdrop.open{display:flex}
-  .modal{width:min(520px,100%);background:#fff;border-radius:14px;box-shadow:0 24px 80px rgba(16,24,40,.24);padding:20px}
-  .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-  .modal h2{font-size:19px;margin:0}
-  .close{border:0;background:#f2f4f7;border-radius:8px;width:34px;height:34px;font-size:20px;cursor:pointer;color:#344054}
-  .steps{display:grid;gap:12px}
-  .how-step{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}
-  .how-step .num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#111827;color:#fff;font-weight:700;font-size:13px}
-  .how-step strong{display:block;font-size:14px;margin-bottom:3px}
-  .how-step p{margin:0;color:#667085;font-size:13px;line-height:1.45}
-  .personal-card{display:none;margin-bottom:16px}
-  body.personal .grid{grid-template-columns:1fr}
-  body.personal .panel{order:2}
-  body.personal .panel .section,body.personal #ejemplo,body.personal .batch,body.personal #copiarEnlace{display:none}
-  body.personal .preview-card{position:static}
-  body.personal .personal-card{display:block}
-  .link-btn{width:100%;margin-top:10px}
-  .batch{margin-top:20px;background:var(--card);border:1px solid #e4e7ec;border-radius:14px;padding:16px 18px}
-  .batch p{font-size:13px;color:var(--muted);line-height:1.5}
-  .batch textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:8px;padding:10px;font:13px Consolas,monospace;margin-bottom:10px}
-  .batch table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
-  .batch td{border-top:1px solid #eef1f4;padding:7px 4px}
+  .actions{padding:16px 18px 18px;background:#fbfcfd;display:grid;gap:10px}
+  .primary{width:100%;border:0;border-radius:10px;padding:14px;background:#111827;color:#fff;font-size:15px;font-weight:700}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .link{border:0;background:transparent;color:var(--muted);padding:4px 0;font-size:12px;font-weight:700;justify-self:end}
+  .preview-label{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:14px}
+  .preview-label span{font-size:12px;color:var(--muted)}
+  .preview-box{border:1px solid #dfe3e8;border-radius:10px;padding:14px;background:#fff}
+  .scaler{overflow:hidden;margin:0 auto}
+  iframe{width:650px;height:160px;border:0;background:#fff;display:block;transform-origin:0 0}
+  .ok{min-height:16px;color:#087443;font-size:13px;font-weight:700}
+  .ok.error{color:#b42318}
+  .batch textarea{min-height:120px;font-family:Consolas,monospace;margin:10px 0}
+  .batch p{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
+  .batch table{width:100%;border-collapse:collapse;font-size:12px}
+  .batch td{border-top:1px solid #eef1f4;padding:7px 4px;word-break:break-word}
   .batch td:last-child{text-align:right}
-  @media(max-width:900px){.grid{grid-template-columns:1fr}.preview-card{position:static}.fields{grid-template-columns:1fr}.full{grid-column:auto}.topbar{align-items:center}.preview-box{padding:10px}}
+  .recipient{margin-top:14px}
+  .recipient .primary{font-size:17px;padding:17px}
+  .recipient details{margin-top:14px}
+  body[data-mode=""] .grid{display:none}
+  body:not([data-mode="varias"]) .batch{display:none}
+  body[data-mode="varias"] .persona,body[data-mode="varias"] .actions{display:none}
+  body[data-mode="mio"] .solo-otra,body[data-mode="otra"] .solo-mio{display:none}
+  body[data-mode="link"] .grid{grid-template-columns:minmax(0,760px);justify-content:center}
+  body[data-mode="link"] .panel,body[data-mode="link"] .modes{display:none}
+  body[data-mode="link"] .side{position:static}
+  body:not([data-mode="link"]) .recipient{display:none}
+  .modal-backdrop{position:fixed;inset:0;background:rgba(16,24,40,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:999}
+  .modal-backdrop.open{display:flex}
+  .modal{width:min(560px,100%);max-height:100%;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 24px 80px rgba(16,24,40,.24);padding:20px}
+  .modal h2{font-size:19px;margin:0 0 6px}
+  .modal ol{font-size:14px;line-height:1.6;padding-left:20px;margin:12px 0}
+  .modal p{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0}
+  .mock{border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12px;margin-top:6px}
+  .mock-title{background:#0f6cbd;color:#fff;padding:7px 10px;font-weight:700}
+  .mock-body{display:grid;grid-template-columns:100px 110px 1fr}
+  .mock-body>div{padding:8px;border-right:1px solid #eef1f4;display:grid;gap:6px;align-content:start;color:var(--muted)}
+  .mock-body b{color:#0f4c81;background:#e5f0fb;border:2px solid #0f6cbd;border-radius:6px;padding:4px 6px}
+  .mock-editor{border:1px dashed #98a2b3;border-radius:6px;padding:14px 6px;text-align:center}
+  @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}.modes{grid-template-columns:1fr}}
+  @media(max-width:520px){.fields{grid-template-columns:1fr}.full{grid-column:auto}}
 </style>
 </head>
-<body>
+<body data-mode="">
 <div class="wrap">
   <div class="topbar">
     <div>
-      <h1>Generador de firmas</h1>
-      <p class="intro">Completa tus datos y copia la firma en Outlook.</p>
+      <h1 id="titulo">Generador de firmas</h1>
+      <p class="intro" id="subtitulo">¿Qué quieres hacer?</p>
     </div>
-    <button class="help-btn" id="verInstrucciones" type="button">¿Cómo usarlo?</button>
+    <button class="help-btn" id="verInstrucciones" type="button">¿Cómo pegarla en Outlook?</button>
   </div>
 
-  <div class="personal-card preview-card">
-    <strong>Tu firma ya está lista</strong>
-    <p class="intro" style="margin:8px 0 12px;line-height:1.6">1. Haz clic en “Copiar firma para Outlook”.<br>2. En Outlook abre Configuración → Firmas y crea una firma nueva.<br>3. Pega con Ctrl + V y guarda.</p>
-    <button class="help-btn" id="editarDatos" type="button">Corregir mis datos</button>
-  </div>
+  <nav class="modes" aria-label="Qué quieres hacer">
+    <button class="mode" type="button" data-go="mio" aria-pressed="false"><strong>Mi firma</strong><span>La creo y la copio para mi Outlook</span></button>
+    <button class="mode" type="button" data-go="otra" aria-pressed="false"><strong>Para otra persona</strong><span>Lleno sus datos y le envío un enlace</span></button>
+    <button class="mode" type="button" data-go="varias" aria-pressed="false"><strong>Varias personas</strong><span>Pego una lista de Excel y salen los enlaces</span></button>
+  </nav>
 
   <div class="grid">
     <section class="panel">
+      <div class="section batch">
+        <div class="section-head"><span class="step">★</span><p class="section-title">Pega la lista</p></div>
+        <p>Copia desde Excel las columnas <strong>Nombre, Cargo, Correo, Extensión, Oficina</strong>, en ese orden. Lo demás se toma de los campos de abajo.</p>
+        <textarea id="lote" placeholder="Nombre	Cargo	Correo	Extensión	Oficina" aria-label="Lista de personas"></textarea>
+        <div class="row" style="margin:0"><button class="primary" id="generarLote" type="button">Generar enlaces</button><button class="ghost-btn" id="copiarLista" type="button" hidden>Copiar lista para Excel</button></div>
+        <div class="ok" id="estadoLote" role="status" style="margin-top:10px"></div>
+        <table><tbody id="tablaLote"></tbody></table>
+      </div>
+
       <div class="section">
         <div class="section-head"><span class="step">1</span><p class="section-title">Información principal</p></div>
         <div class="fields">
-          <div class="full"><label for="nombre">Nombre completo</label><input id="nombre" value="Nombre Apellido Apellido"></div>
-          <div class="full"><label for="cargo">Cargo</label><input id="cargo" value="Cargo"></div>
+          <div class="full persona"><label for="nombre">Nombre completo</label><input id="nombre" placeholder="Ej.: María Peña Rojas"></div>
+          <div class="full persona"><label for="cargo">Cargo</label><input id="cargo" placeholder="Ej.: Profesora Asociada"></div>
           <div class="full"><label for="unidad1">Departamento / Unidad</label><input id="unidad1" value="Ciencia Política y Estudios Globales"></div>
           <div class="full"><label for="unidad2">Facultad</label><input id="unidad2" value="Facultad de Ciencias Sociales"></div>
         </div>
@@ -104,71 +126,78 @@
       <div class="section">
         <div class="section-head"><span class="step">2</span><p class="section-title">Datos de contacto</p></div>
         <div class="fields">
-          <div><label for="extension">Extensión</label><input id="extension" value="0000"></div>
-          <div><label for="correo">Correo</label><input id="correo" type="email" value="usuario@uniandes.edu.co"></div>
+          <div class="persona"><label for="extension">Extensión</label><input id="extension" inputmode="numeric" placeholder="Ej.: 1234"></div>
+          <div class="persona"><label for="correo">Correo</label><input id="correo" type="email" placeholder="Ej.: mpena@uniandes.edu.co"></div>
           <div class="full"><label for="webTexto">Sitio web</label><input id="webTexto" value="cienciassociales.uniandes.edu.co"></div>
-          <div class="full" style="display:none"><label for="webUrl">URL del sitio web</label><input id="webUrl" value="https://cienciassociales.uniandes.edu.co"></div>
+          <div hidden><input id="webUrl" value="https://cienciassociales.uniandes.edu.co"></div>
           <div class="full"><label for="direccion1">Dirección</label><input id="direccion1" value="Carrera 1 No. 18A-12"></div>
-          <div class="full"><label for="direccion2">Oficina</label><input id="direccion2" value="Edificio | Oficina"></div>
+          <div class="full"><label for="direccion2">Oficina</label><input id="direccion2" placeholder="Ej.: Edificio Franco | Oficina G-101"></div>
         </div>
       </div>
 
       <div class="section">
         <details>
-          <summary>Redes sociales <span style="font-weight:400;color:#98a2b3;font-size:12px;margin-left:auto;margin-right:8px">Opcional</span></summary>
+          <summary>Redes sociales (ya están listas)</summary>
           <div class="socials">
-            <div><label for="facebook">Facebook</label><input id="facebook" value="https://www.facebook.com/facisouniandes/?ref=bookmarks"></div>
-            <div><label for="x">X</label><input id="x" value="https://x.com/CPolUniandes"></div>
-            <div><label for="instagram">Instagram</label><input id="instagram" value="https://www.instagram.com/cpolyglobuniandes/"></div>
-            <div><label for="linkedin">LinkedIn</label><input id="linkedin" value="https://www.linkedin.com/company/departamento-de-ciencia-pol%C3%ADtica-y-estudios-globales-de-la-universidad-de-los-andes/"></div>
-            <div><label for="youtube">YouTube</label><input id="youtube" value="https://www.youtube.com/channel/UCuTEbyB_YMPGJ6IlhagGcoA"></div>
-            <div><label for="whatsapp">WhatsApp</label><input id="whatsapp" value="https://api.whatsapp.com/send/?phone=573112059808&amp;text&amp;type=phone_number&amp;app_absent=0"></div>
+            <div class=""><label for="facebook">Facebook</label><input id="facebook" value="https://www.facebook.com/facisouniandes/?ref=bookmarks"></div>
+            <div class=""><label for="x">X</label><input id="x" value="https://x.com/CPolUniandes"></div>
+            <div class=""><label for="instagram">Instagram</label><input id="instagram" value="https://www.instagram.com/cpolyglobuniandes/"></div>
+            <div class=""><label for="linkedin">LinkedIn</label><input id="linkedin" value="https://www.linkedin.com/company/departamento-de-ciencia-pol%C3%ADtica-y-estudios-globales-de-la-universidad-de-los-andes/"></div>
+            <div class=""><label for="youtube">YouTube</label><input id="youtube" value="https://www.youtube.com/channel/UCuTEbyB_YMPGJ6IlhagGcoA"></div>
+            <div class=""><label for="whatsapp">WhatsApp</label><input id="whatsapp" value="https://api.whatsapp.com/send/?phone=573112059808&amp;text&amp;type=phone_number&amp;app_absent=0"></div>
           </div>
         </details>
       </div>
 
       <div class="actions">
-        <button class="primary" id="copiarOutlook" type="button">Copiar firma para Outlook</button>
-        <div class="download-row">
-          <button class="ghost-btn" id="descargarPng" type="button">Descargar PNG</button>
-          <button class="ghost-btn" id="descargarJpg" type="button">Descargar JPG</button>
-        </div>
-        <button class="ghost-btn link-btn" id="copiarEnlace" type="button">Copiar enlace personal</button>
-        <div class="secondary-row"><button class="secondary" id="ejemplo" type="button">Restaurar datos de ejemplo</button></div>
-        <div class="ok" id="estado"></div>
+        <button class="primary solo-mio" id="copiarOutlook" type="button">Copiar mi firma</button>
+        <button class="primary solo-otra" id="copiarEnlace" type="button">Copiar enlace para enviar</button>
+        <div class="ok" id="estado" role="status"></div>
+        <details class="solo-mio">
+          <summary>Otras opciones</summary>
+          <div class="row"><button class="ghost-btn" data-img="png" type="button">Descargar PNG</button><button class="ghost-btn" data-img="jpg" type="button">Descargar JPG</button></div>
+        </details>
+        <button class="link" id="ejemplo" type="button">Borrar formulario</button>
       </div>
     </section>
 
-    <section class="preview-card">
-      <div class="preview-label"><strong>Vista previa</strong><span id="previewSize" style="font-size:12px;color:#667085">ancho variable × 160 px</span></div>
-      <div class="preview-box"><iframe id="preview" title="Vista previa de la firma"></iframe></div>
-    </section>
+    <div class="side">
+      <section class="card">
+        <div class="preview-label"><strong>Vista previa</strong><span id="previewNote"></span></div>
+        <div class="preview-box"><div class="scaler" id="scaler"><iframe id="preview" title="Vista previa de la firma"></iframe></div></div>
+      </section>
+      <section class="card recipient">
+        <button class="primary" id="copiarRecibida" type="button">Copiar mi firma</button>
+        <div class="ok" id="estadoLink" role="status" style="margin-top:10px;text-align:center"></div>
+        <details>
+          <summary>Otras opciones</summary>
+          <div class="row"><button class="ghost-btn" data-img="png" type="button">Descargar PNG</button><button class="ghost-btn" data-img="jpg" type="button">Descargar JPG</button></div>
+          <div class="row"><button class="ghost-btn full" id="editarDatos" type="button">Corregir mis datos</button></div>
+        </details>
+      </section>
+    </div>
   </div>
-
-  <section class="batch">
-    <details>
-      <summary>Enlaces para varias personas</summary>
-      <p>Copia desde Excel las columnas <strong>Nombre, Cargo, Correo, Extensión, Oficina</strong> (en ese orden) y pégalas aquí. El departamento, la facultad, la dirección, la web y las redes se toman del formulario de arriba.</p>
-      <textarea id="lote" placeholder="Nombre	Cargo	Correo	Extensión	Oficina" aria-label="Lista de personas"></textarea>
-      <button class="ghost-btn" id="generarLote" type="button">Generar enlaces</button>
-      <button class="ghost-btn" id="copiarLista" type="button" hidden>Copiar lista para Excel</button>
-      <div class="ok" id="estadoLote"></div>
-      <table><tbody id="tablaLote"></tbody></table>
-    </details>
-  </section>
 </div>
 
 <div class="modal-backdrop" id="modalInstrucciones" aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloInstrucciones">
-    <div class="modal-head">
-      <h2 id="tituloInstrucciones">Cómo usarlo</h2>
-      <button class="close" id="cerrarInstrucciones" type="button" aria-label="Cerrar">×</button>
+    <h2 id="tituloInstrucciones">Cómo pegarla en Outlook</h2>
+    <ol>
+      <li>En Outlook haz clic en el engranaje <strong>⚙ Configuración</strong>.</li>
+      <li>Entra a <strong>Cuentas → Firmas</strong> y crea una firma nueva.</li>
+      <li>Haz clic en el recuadro, pega con <strong>Ctrl + V</strong> (en Mac, ⌘ + V) y guarda.</li>
+      <li>Elige la firma para correos nuevos y respuestas, y envíate un correo de prueba.</li>
+    </ol>
+    <div class="mock" aria-hidden="true">
+      <div class="mock-title">Outlook · ⚙ Configuración</div>
+      <div class="mock-body">
+        <div><span>General</span><b>Cuentas</b><span>Correo</span><span>Calendario</span></div>
+        <div><span>Tus cuentas</span><b>Firmas</b><span>Categorías</span></div>
+        <div><span>+ Nueva firma</span><div class="mock-editor">Pega aquí (Ctrl + V)</div></div>
+      </div>
     </div>
-    <div class="steps">
-      <div class="how-step"><div class="num">1</div><div><strong>Completa tus datos</strong><p>Revisa nombre, cargo, contacto y, si aplica, las redes sociales.</p></div></div>
-      <div class="how-step"><div class="num">2</div><div><strong>Copia la firma</strong><p>Haz clic en “Copiar firma para Outlook”.</p></div></div>
-      <div class="how-step"><div class="num">3</div><div><strong>Pégala en Outlook</strong><p>En el editor de firmas de Outlook, pega con Ctrl + V y guarda. Si prefieres, también puedes descargarla como PNG o JPG.</p></div></div>
-    </div>
+    <p>Dibujo orientativo; el menú puede variar según la versión. En Outlook clásico: <strong>Archivo → Opciones → Correo → Firmas</strong>.</p>
+    <button class="primary" id="cerrarInstrucciones" type="button">Entendido</button>
   </div>
 </div>
 <script>
@@ -322,8 +351,8 @@ async function renderCompositeCanvas(d){
 
 async function downloadImage(type){
   const d=data();
-  if(!d.nombre){document.getElementById('estado').textContent='Escribe al menos el nombre.';return;}
-  document.getElementById('estado').textContent=`Preparando ${type.toUpperCase()}…`;
+  if(!check(d))return;
+  say(`Preparando ${type.toUpperCase()}…`);
   try{
     const canvas=await renderCompositeCanvas(d);
     const mime=type==='jpg'?'image/jpeg':'image/png';
@@ -333,53 +362,90 @@ async function downloadImage(type){
     a.href=url;
     a.download=`firma_${slugify(d.nombre)}.${type==='jpg'?'jpg':'png'}`;
     document.body.appendChild(a);a.click();a.remove();
-    document.getElementById('estado').textContent=`${type.toUpperCase()} descargado.`;
-  }catch(e){console.error(e);document.getElementById('estado').textContent=`No pude descargar el ${type.toUpperCase()}.`;}
+    say(`${type.toUpperCase()} descargado.`);
+  }catch(e){console.error(e);say(`No pude descargar el ${type.toUpperCase()}.`,true);}
 }
 
+const $=id=>document.getElementById(id);
+const EXAMPLE={nombre:'María Peña Rojas',cargo:'Profesora Asociada',correo:'mpena@uniandes.edu.co',extension:'1234',direccion2:'Edificio Franco | Oficina G-101'};
+const mode=()=>document.body.dataset.mode;
+function say(text,error=false){
+  const s=$(mode()==='link'?'estadoLink':'estado');s.textContent=text;s.classList.toggle('error',error);
+}
+// Nombre, cargo y correo son obligatorios antes de copiar, descargar o enviar.
+function check(d){
+  const missing=['nombre','cargo','correo'].filter(id=>!d[id]);
+  ids.forEach(id=>$(id).classList.toggle('falta',missing.includes(id)));
+  if(!missing.length)return true;
+  if(mode()==='link')setMode('mio');
+  say('Falta completar: '+missing.join(', ')+'.',true);
+  $(missing[0]).focus();return false;
+}
+
+function fitPreview(){
+  const frame=$('preview'),scaler=$('scaler'),box=scaler.parentElement;
+  const width=parseInt(frame.style.width,10)||650;
+  const space=box.clientWidth-28;if(space<=0)return;
+  const scale=Math.min(1,space/width);
+  frame.style.transform=`scale(${scale})`;
+  scaler.style.width=`${Math.floor(width*scale)}px`;
+  scaler.style.height=`${Math.ceil(160*scale)}px`;
+}
+new ResizeObserver(fitPreview).observe($('scaler').parentElement);
+
+let updateRun=0;
 async function update(){
-  document.getElementById('estado').textContent='';
-  const d=data();
+  const run=++updateRun,d=data();
+  // La vista previa completa los campos vacíos con un ejemplo; lo que se copia, no.
+  const blank=!d.nombre,usingExample=blank||mode()==='varias';
+  Object.entries(EXAMPLE).forEach(([id,v])=>{if(mode()==='varias'&&id!=='direccion2')d[id]=v;else if(blank&&!d[id])d[id]=v;});
+  $('previewNote').textContent=usingExample?'Con datos de ejemplo':'';
   try{
-    const totalWidth=totalWidthFor(d);
-    const preview=document.getElementById('preview');
-    preview.style.width=`${totalWidth}px`;
-    preview.style.flex=`0 0 ${totalWidth}px`;
-    document.getElementById('previewSize').textContent=`${totalWidth} × 160 px`;
-    preview.srcdoc=await signatureHTML(d);
-  }catch(e){document.getElementById('estado').textContent='No pude generar la vista previa.';console.error(e);}
+    const html=await signatureHTML(d);
+    if(run!==updateRun)return;
+    $('preview').style.width=`${totalWidthFor(d)}px`;
+    $('preview').srcdoc=html;fitPreview();
+  }catch(e){say('No pude generar la vista previa.',true);console.error(e);}
 }
-let updateTimer;
-ids.forEach(id=>document.getElementById(id).addEventListener('input',()=>{clearTimeout(updateTimer);updateTimer=setTimeout(update,120);}));
 
-document.getElementById('webTexto').addEventListener('input',()=>{const v=document.getElementById('webTexto').value.trim();document.getElementById('webUrl').value=v?(v.match(/^https?:\/\//i)?v:'https://'+v):'';});
+const TITLES={'':'¿Qué quieres hacer?',mio:'Completa tus datos y copia tu firma.',otra:'Completa los datos de esa persona y envíale el enlace.',varias:'Pega la lista y genera un enlace para cada persona.',link:'Solo tienes que copiarla y pegarla en Outlook.'};
+function setMode(m){
+  document.body.dataset.mode=m;
+  $('subtitulo').textContent=TITLES[m];
+  const name=$('nombre').value.trim().split(/\s+/)[0];
+  $('titulo').textContent=m==='link'?(name?`Hola, ${name}. Tu firma está lista`:'Tu firma está lista'):'Generador de firmas';
+  document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go===m)));
+  $('estado').textContent='';
+  update();
+}
+
+let updateTimer;
+ids.forEach(id=>$(id).addEventListener('input',()=>{$(id).classList.remove('falta');$('estado').textContent='';clearTimeout(updateTimer);updateTimer=setTimeout(update,120);}));
+$('webTexto').addEventListener('input',()=>{const v=$('webTexto').value.trim();$('webUrl').value=v?(v.match(/^https?:\/\//i)?v:'https://'+v):'';});
 
 function signatureFragment(full){const m=full.match(/<body[^>]*>([\s\S]*?)<\/body>/i);return m?m[1]:full;}
 
+const modal=$('modalInstrucciones');
+function openHelp(title){$('tituloInstrucciones').textContent=title;modal.classList.add('open');modal.setAttribute('aria-hidden','false');$('cerrarInstrucciones').focus();}
+function closeHelp(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}
+
 async function copyForOutlook(){
-  const d=data();if(!d.nombre){document.getElementById('estado').textContent='Escribe al menos el nombre.';return;}
-  document.getElementById('estado').textContent='Preparando firma…';
+  const d=data();if(!check(d))return;
+  say('Preparando firma…');
   try{
     const full=await signatureHTML(d),html=signatureFragment(full);
     const plain=[d.nombre,d.cargo,d.unidad1,d.unidad2,d.extension?`Ext: ${d.extension}`:'',d.correo,d.webTexto,d.direccion1,d.direccion2].filter(Boolean).join('\n');
     if(navigator.clipboard&&window.ClipboardItem){
-      const item=new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})});
-      await navigator.clipboard.write([item]);document.getElementById('estado').textContent='Firma copiada. Pégala en Outlook con Ctrl+V.';return;
+      await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);
+    }else{
+      const frame=$('preview'),doc=frame.contentDocument,sel=frame.contentWindow.getSelection(),range=doc.createRange();
+      range.selectNodeContents(doc.body);sel.removeAllRanges();sel.addRange(range);
+      if(!doc.execCommand('copy'))throw new Error('copy');
+      sel.removeAllRanges();
     }
-    const iframe=document.getElementById('preview'),doc=iframe.contentDocument,sel=iframe.contentWindow.getSelection(),range=doc.createRange();range.selectNodeContents(doc.body);sel.removeAllRanges();sel.addRange(range);doc.execCommand('copy');sel.removeAllRanges();document.getElementById('estado').textContent='Firma copiada. Pégala en Outlook con Ctrl+V.';
-  }catch(e){console.error(e);document.getElementById('estado').textContent='No pude copiar automáticamente. Intenta copiar desde la vista previa.';}
+    say('✓ Firma copiada');openHelp('✓ Firma copiada. Ahora pégala en Outlook');
+  }catch(e){console.error(e);say('No pude copiar. Revisa el permiso del portapapeles e inténtalo otra vez.',true);}
 }
-
-document.getElementById('copiarOutlook').addEventListener('click',copyForOutlook);
-document.getElementById('descargarPng').addEventListener('click',()=>downloadImage('png'));
-document.getElementById('descargarJpg').addEventListener('click',()=>downloadImage('jpg'));
-const modalInstrucciones=document.getElementById('modalInstrucciones');
-document.getElementById('verInstrucciones').addEventListener('click',()=>{modalInstrucciones.classList.add('open');modalInstrucciones.setAttribute('aria-hidden','false');});
-document.getElementById('cerrarInstrucciones').addEventListener('click',()=>{modalInstrucciones.classList.remove('open');modalInstrucciones.setAttribute('aria-hidden','true');});
-modalInstrucciones.addEventListener('click',(e)=>{if(e.target===modalInstrucciones){modalInstrucciones.classList.remove('open');modalInstrucciones.setAttribute('aria-hidden','true');}});
-document.addEventListener('keydown',(e)=>{if(e.key==='Escape'){modalInstrucciones.classList.remove('open');modalInstrucciones.setAttribute('aria-hidden','true');}});
-
-
 
 // Enlaces personales: los datos viajan después del "#", que el navegador no envía al servidor.
 function encodeData(d){
@@ -389,47 +455,56 @@ function encodeData(d){
 }
 function personalLink(d){return location.href.split('#')[0]+'#f='+encodeData(d);}
 function loadFromLink(){
-  const m=location.hash.match(/^#f=([A-Za-z0-9_-]+)$/);if(!m)return;
+  const m=location.hash.match(/^#f=([A-Za-z0-9_-]+)$/);if(!m)return false;
   try{
     const bin=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));
     const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))));
-    ids.forEach(id=>{if(typeof d[id]==='string')document.getElementById(id).value=d[id];});
-    document.body.classList.add('personal');
-  }catch(e){console.error(e);document.getElementById('estado').textContent='El enlace está incompleto. Pide que te lo envíen de nuevo.';}
+    ids.forEach(id=>{if(typeof d[id]==='string')$(id).value=d[id];});
+    return true;
+  }catch(e){console.error(e);alert('El enlace está incompleto. Pide que te lo envíen de nuevo.');return false;}
 }
 async function copyText(text,statusId,ok){
-  const s=document.getElementById(statusId);
-  const warning=location.protocol==='file:'?' Ojo: solo funcionará para otras personas cuando la página esté publicada.':'';
-  try{await navigator.clipboard.writeText(text);s.textContent=ok+warning;}
-  catch(e){console.error(e);s.textContent='No pude copiar. Revisa el permiso del portapapeles.';}
+  const s=$(statusId);s.classList.remove('error');
+  try{await navigator.clipboard.writeText(text);s.textContent=ok;}
+  catch(e){console.error(e);s.textContent='No pude copiar. Revisa el permiso del portapapeles.';s.classList.add('error');}
 }
-document.getElementById('copiarEnlace').addEventListener('click',()=>copyText(personalLink(data()),'estado','Enlace copiado.'));
-document.getElementById('editarDatos').addEventListener('click',()=>document.body.classList.remove('personal'));
-window.addEventListener('hashchange',()=>location.reload());
 
 let lote=[];
-document.getElementById('generarLote').addEventListener('click',()=>{
+$('generarLote').addEventListener('click',()=>{
   const base=data();
-  lote=document.getElementById('lote').value.split(/\r?\n/).map(l=>l.split('\t').map(c=>c.trim()))
+  lote=$('lote').value.split(/\r?\n/).map(l=>l.split('\t').map(c=>c.trim()))
     .filter(c=>c[0]&&c[0].toLowerCase()!=='nombre')
     .map(([nombre,cargo='',correo='',extension='',oficina=''])=>{
       const d={...base,nombre,cargo,correo,extension,direccion2:oficina||base.direccion2};
-      return {nombre,correo,enlace:personalLink(d)};
+      return {nombre,correo,incompleta:!cargo||!correo,enlace:personalLink(d)};
     });
-  const body=document.getElementById('tablaLote');body.textContent='';
+  const body=$('tablaLote');body.textContent='';
   lote.forEach(p=>{
-    const tr=body.insertRow();tr.insertCell().textContent=p.nombre;tr.insertCell().textContent=p.correo;
+    const tr=body.insertRow();tr.insertCell().textContent=p.nombre;
+    tr.insertCell().textContent=p.incompleta?'⚠ Falta cargo o correo':p.correo;
     const b=document.createElement('button');b.type='button';b.className='help-btn';b.textContent='Copiar enlace';
-    b.onclick=()=>copyText(p.enlace,'estadoLote','Enlace de '+p.nombre+' copiado.');
+    b.onclick=()=>copyText(p.enlace,'estadoLote','✓ Enlace de '+p.nombre+' copiado.');
     tr.insertCell().appendChild(b);
   });
-  document.getElementById('copiarLista').hidden=!lote.length;
-  document.getElementById('estadoLote').textContent=lote.length?lote.length+' enlaces generados.':'No encontré personas. Pega las filas desde Excel.';
+  $('copiarLista').hidden=!lote.length;
+  const bad=lote.filter(p=>p.incompleta).length;
+  $('estadoLote').classList.toggle('error',!lote.length||bad>0);
+  $('estadoLote').textContent=!lote.length?'No encontré personas. Pega las filas desde Excel.':lote.length+' enlaces generados.'+(bad?' Revisa las filas marcadas con ⚠.':'');
 });
-document.getElementById('copiarLista').addEventListener('click',()=>copyText(['Nombre\tCorreo\tEnlace',...lote.map(p=>[p.nombre,p.correo,p.enlace].join('\t'))].join('\n'),'estadoLote','Lista copiada. Pégala en Excel.'));
+$('copiarLista').addEventListener('click',()=>copyText(['Nombre\tCorreo\tEnlace',...lote.map(p=>[p.nombre,p.correo,p.enlace].join('\t'))].join('\n'),'estadoLote','✓ Lista copiada. Pégala en Excel.'));
 
-document.getElementById('ejemplo').addEventListener('click',()=>{ids.forEach(id=>document.getElementById(id).value=defaults[id]);update();});
-loadFromLink();
-update();
+$('copiarOutlook').addEventListener('click',copyForOutlook);
+$('copiarRecibida').addEventListener('click',copyForOutlook);
+$('copiarEnlace').addEventListener('click',()=>{const d=data();if(check(d))copyText(personalLink(d),'estado','✓ Enlace copiado. Pégalo en un correo para esa persona.');});
+document.querySelectorAll('[data-img]').forEach(b=>b.addEventListener('click',()=>downloadImage(b.dataset.img)));
+document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.go)));
+$('editarDatos').addEventListener('click',()=>setMode('mio'));
+$('ejemplo').addEventListener('click',()=>{ids.forEach(id=>{$(id).value=defaults[id];$(id).classList.remove('falta');});$('estado').textContent='';update();});
+$('verInstrucciones').addEventListener('click',()=>openHelp('Cómo pegarla en Outlook'));
+$('cerrarInstrucciones').addEventListener('click',closeHelp);
+modal.addEventListener('click',e=>{if(e.target===modal)closeHelp();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHelp();});
+window.addEventListener('hashchange',()=>location.reload());
+setMode(loadFromLink()?'link':'');
 </script>
 </body></html>
